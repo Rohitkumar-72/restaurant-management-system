@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { LogOut, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext.jsx';
+import { useCustomerAuth } from '../../context/CustomerAuthContext.jsx';
 
 const links = [
   { label: 'Home', to: '/' },
@@ -13,9 +14,26 @@ const links = [
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const navigate = useNavigate();
   const { itemCount } = useCart();
+  const { customer, loading: customerLoading, logout } = useCustomerAuth();
 
   const closeMenu = () => setOpen(false);
+  const logoutCustomer = async () => {
+    setLogoutError('');
+    try {
+      await logout();
+      closeMenu();
+      const tableIdentifier = customer?.table?.identifier;
+      const loginPath = tableIdentifier
+        ? `/login?table=${encodeURIComponent(tableIdentifier)}&next=${encodeURIComponent(`/menu?table=${tableIdentifier}`)}`
+        : '/login';
+      navigate(loginPath, { replace: true });
+    } catch (error) {
+      setLogoutError(error.message || 'Unable to end your customer session.');
+    }
+  };
 
   return (
     <motion.header
@@ -40,9 +58,24 @@ function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          {!customerLoading && (
+            customer
+              ? <button className="nav-link customer-nav-logout" type="button" onClick={logoutCustomer}><LogOut size={15} /> Sign out</button>
+              : <NavLink to="/login" className="nav-link">Sign in</NavLink>
+          )}
         </nav>
 
         <div className="navbar-actions">
+          {customer && (
+            <button
+              className="icon-button customer-mobile-logout"
+              type="button"
+              onClick={logoutCustomer}
+              aria-label="Sign out"
+            >
+              <LogOut size={18} />
+            </button>
+          )}
           <Link className="icon-button cart-button" to="/cart" aria-label={`Open cart with ${itemCount} items`}>
             <ShoppingBag size={19} strokeWidth={1.7} />
             {itemCount > 0 && <span className="cart-count">{itemCount}</span>}
@@ -73,8 +106,12 @@ function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          {customer
+            ? <button type="button" className="mobile-nav-link customer-nav-logout" onClick={logoutCustomer}>Sign out</button>
+            : <Link to="/login" onClick={closeMenu} className="mobile-nav-link">Sign in</Link>}
         </motion.nav>
       )}
+      {logoutError && <p className="customer-nav-error" role="alert">{logoutError}</p>}
     </motion.header>
   );
 }

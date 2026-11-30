@@ -28,14 +28,16 @@ exports.createOrder = async (req, res, next) => {
     requireDatabase();
     const idempotencyKey = req.get('Idempotency-Key') || req.body.idempotencyKey;
     if (idempotencyKey) {
-      const existing = await Order.findOne({ idempotencyKey }).select('+trackingToken');
+      const existing = await Order.findOne({
+        idempotencyKey,
+        customerId: req.customer._id,
+      }).select('+trackingToken');
       if (existing) return ApiResponse.success(res, 200, publicOrder(existing, true), 'Existing order returned');
     }
 
     const { customer, items, orderType, tableNumber, tableId, specialInstructions, paymentMethod } = req.body;
-    if (!customer?.name || !customer?.mobile) throw new ApiError(400, 'Customer name and mobile number are required');
-    if (!/^[6-9]\d{9}$/.test(String(customer.mobile).replace(/\D/g, '').slice(-10))) {
-      throw new ApiError(400, 'Enter a valid 10-digit mobile number');
+    if (!customer?.name || typeof customer.name !== 'string' || !customer.name.trim()) {
+      throw new ApiError(400, 'Customer name is required');
     }
     if (!['dine-in', 'takeaway'].includes(orderType)) throw new ApiError(400, 'Invalid order type');
     if (orderType === 'dine-in' && (!tableNumber || !/^\d{1,3}$/.test(String(tableNumber)))) {
@@ -50,6 +52,13 @@ exports.createOrder = async (req, res, next) => {
       if (!validatedTable.isActive) throw new ApiError(403, 'This table is inactive');
       if (validatedTable.tableNumber !== String(tableNumber).trim()) {
         throw new ApiError(400, 'Table number does not match the selected table');
+      }
+      if (
+        !req.customerTable ||
+        req.customerTable.id !== validatedTable._id.toString() ||
+        req.customerTable.identifier !== validatedTable.qrIdentifier
+      ) {
+        throw new ApiError(403, 'Authenticate using this table QR code before placing a dine-in order');
       }
     }
     if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
@@ -91,13 +100,18 @@ exports.createOrder = async (req, res, next) => {
       };
     });
 
+    const customerName = customer.name.trim().slice(0, 100);
+    req.customer.name = customerName;
+    await req.customer.save();
+
     const order = await Order.create({
       orderNumber: generateOrderNumber().trim(),
       trackingToken: crypto.randomBytes(24).toString('hex'),
       idempotencyKey: idempotencyKey?.slice(0, 100),
+      customerId: req.customer._id,
       customer: {
-        name: customer.name.trim().slice(0, 100),
-        mobile: String(customer.mobile).replace(/\D/g, '').slice(-10),
+        name: customerName,
+        mobile: req.customer.mobile,
       },
       items: snapshots,
       subtotal: Number(subtotal.toFixed(2)),
@@ -126,8 +140,12 @@ exports.createOrder = async (req, res, next) => {
     return ApiResponse.success(res, 201, publicOrder(order, true), 'Order created');
   } catch (error) {
     if (error.code === 11000) {
-      const existing = await Order.findOne({ idempotencyKey: req.get('Idempotency-Key') || req.body.idempotencyKey }).select('+trackingToken');
+      const key = req.get('Idempotency-Key') || req.body.idempotencyKey;
+      const existing = key
+        ? await Order.findOne({ idempotencyKey: key, customerId: req.customer._id }).select('+trackingToken')
+        : null;
       if (existing) return ApiResponse.success(res, 200, publicOrder(existing, true), 'Existing order returned');
+      return next(new ApiError(409, 'This order request was already processed'));
     }
     return next(error);
   }
@@ -135,7 +153,7 @@ exports.createOrder = async (req, res, next) => {
 
 const publicOrder = (order, includeTrackingToken = false) => {
   const value = order.toObject ? order.toObject() : { ...order };
-  const { trackingToken, idempotencyKey, __v, ...safe } = value;
+  const { trackingToken, idempotencyKey, customerId, __v, ...safe } = value;
   if (includeTrackingToken && trackingToken) safe.trackingToken = trackingToken;
   return safe;
 };
@@ -182,6 +200,9 @@ exports.updateOrderStatus = async (req, res, next) => {
     }
     const order = await Order.findById(req.params.id);
     if (!order) throw new ApiError(404, 'Order not found');
+    if (status === 'CONFIRMED' && order.paymentMethod === 'razorpay' && order.paymentStatus !== 'PAID') {
+      throw new ApiError(409, 'Online payment must be verified before confirming this order');
+    }
     if (!ORDER_TRANSITIONS[order.orderStatus]?.includes(status)) {
       throw new ApiError(400, `Cannot transition from ${order.orderStatus} to ${status}`);
     }

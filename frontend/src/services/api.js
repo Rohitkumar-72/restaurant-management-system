@@ -28,10 +28,17 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
+    const errorData = payload?.data && typeof payload.data === 'object' && !Array.isArray(payload.data)
+      ? { ...payload.data }
+      : {};
+    const retryAfterSeconds = Number(response.headers.get('Retry-After'));
+    if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+      errorData.retryAfterSeconds = retryAfterSeconds;
+    }
     throw new ApiServiceError(
       payload?.message || 'Unable to communicate with the server',
       response.status,
-      payload?.data || null,
+      Object.keys(errorData).length > 0 ? errorData : null,
     );
   }
 

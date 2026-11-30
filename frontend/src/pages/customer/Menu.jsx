@@ -27,7 +27,7 @@ function Menu() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const reduceMotion = useReducedMotion();
   const { addItem } = useCart();
-  const { table: assignedTable, loading: tableLoading, error: tableError, clearTable } = useTable();
+  const { table: assignedTable, loading: tableLoading, error: tableError } = useTable();
   const {
     targetRef,
     reactToFood,
@@ -148,7 +148,7 @@ function Menu() {
                   <span>Welcome to Sapphire Vista</span>
                   <strong>You're dining at Table {assignedTable.tableNumber}</strong>
                 </div>
-                <button type="button" onClick={clearTable}>Clear table</button>
+                <span>Linked to your verified customer session</span>
               </>
             ) : (
               <span>{tableLoading ? 'Validating table...' : tableError}</span>

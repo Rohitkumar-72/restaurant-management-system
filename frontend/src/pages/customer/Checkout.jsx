@@ -6,9 +6,7 @@ import CartSummary from '../../components/customer/CartSummary.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { orderService } from '../../services/orderService.js';
 import { loadRazorpayCheckout, paymentService } from '../../services/paymentService.js';
-import { useTable } from '../../context/TableContext.jsx';
-
-const validateMobile = (value) => /^[6-9]\d{9}$/.test(value.replace(/\D/g, '').slice(-10));
+import { useCustomerAuth } from '../../context/CustomerAuthContext.jsx';
 
 function Checkout() {
   const navigate = useNavigate();
@@ -16,10 +14,10 @@ function Checkout() {
   const { items, itemCount, subtotal, discount, total, clearCart } = useCart();
   const [processing, setProcessing] = useState(false);
   const [errors, setErrors] = useState({});
-  const { table: assignedTable, clearTable } = useTable();
+  const { customer } = useCustomerAuth();
+  const assignedTable = customer?.table || null;
   const [form, setForm] = useState({
-    name: '',
-    mobile: '',
+    name: customer?.name || '',
     orderType: 'dine-in',
     tableNumber: '',
     instructions: '',
@@ -54,7 +52,6 @@ function Checkout() {
 
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = 'Please enter your name.';
-    if (!validateMobile(form.mobile)) nextErrors.mobile = 'Enter a valid 10-digit mobile number.';
     if (!['dine-in', 'takeaway'].includes(form.orderType)) nextErrors.orderType = 'Choose an order type.';
     if (form.orderType === 'dine-in' && (!form.tableNumber.trim() || !/^\d{1,3}$/.test(form.tableNumber))) {
       nextErrors.tableNumber = 'Enter a valid table number.';
@@ -80,7 +77,6 @@ function Checkout() {
         {
           customer: {
             name: form.name.trim(),
-            mobile: form.mobile.replace(/\D/g, '').slice(-10),
           },
           items: items.map((item) => ({
             foodId: item.foodId,
@@ -90,7 +86,7 @@ function Checkout() {
           tableNumber: form.orderType === 'dine-in' ? form.tableNumber.trim() : null,
           tableId: form.orderType === 'dine-in' ? assignedTable?.id : null,
           specialInstructions: form.instructions.trim(),
-          paymentMethod: 'pay_at_counter',
+          paymentMethod: form.paymentMethod === 'online' ? 'razorpay' : 'pay_at_counter',
         },
         idempotencyKey,
       );
@@ -107,7 +103,7 @@ function Checkout() {
           order_id: payment.razorpayOrderId,
           prefill: {
             name: form.name.trim(),
-            contact: form.mobile.replace(/\D/g, '').slice(-10),
+            contact: customer.mobile,
           },
           theme: { color: '#287bff' },
           handler: async (response) => {
@@ -187,9 +183,8 @@ function Checkout() {
                   {errors.name && <span className="field-error">{errors.name}</span>}
                 </div>
                 <div className="form-field">
-                  <label htmlFor="checkout-mobile">Mobile number</label>
-                  <input id="checkout-mobile" name="mobile" value={form.mobile} onChange={updateField} autoComplete="tel" inputMode="tel" placeholder="10-digit number" />
-                  {errors.mobile && <span className="field-error">{errors.mobile}</span>}
+                  <label htmlFor="checkout-mobile">Verified mobile number</label>
+                  <input id="checkout-mobile" value={`+91 ${customer.mobile}`} readOnly />
                 </div>
               </div>
             </fieldset>
@@ -216,7 +211,6 @@ function Checkout() {
                   {assignedTable ? (
                     <div className="assigned-table">
                       <strong>Table {assignedTable.tableNumber}</strong>
-                      <button type="button" onClick={clearTable}>Clear table</button>
                     </div>
                   ) : (
                     <div className="assigned-table">

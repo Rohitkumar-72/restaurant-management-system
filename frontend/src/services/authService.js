@@ -13,4 +13,22 @@ export const authService = {
   logout() {
     return apiRequest('/auth/admin/logout', { method: 'POST' });
   },
+  sendCustomerOtp(mobile, tableIdentifier) {
+    return apiRequest('/auth/customer/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ mobile, tableIdentifier }),
+    });
+  },
+  verifyCustomerOtp(mobile, otp) {
+    return apiRequest('/auth/customer/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ mobile, otp }),
+    });
+  },
+  getCustomerSession() {
+    return apiRequest('/auth/customer/me');
+  },
+  logoutCustomer() {
+    return apiRequest('/auth/customer/logout', { method: 'POST' });
+  },
 };

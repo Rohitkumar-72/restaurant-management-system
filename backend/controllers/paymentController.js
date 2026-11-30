@@ -25,8 +25,11 @@ exports.getConfig = (req, res) => {
 exports.createPaymentOrder = async (req, res, next) => {
   try {
     requireDatabase();
-    const order = await Order.findById(req.params.orderId).select('+trackingToken');
+    const order = await Order.findById(req.params.orderId).select('+customerId');
     if (!order) throw new ApiError(404, 'Order not found');
+    if (!order.customerId || !order.customerId.equals(req.customer._id)) {
+      throw new ApiError(403, 'You cannot make a payment for this order');
+    }
     if (order.paymentMethod !== 'razorpay') throw new ApiError(400, 'This order does not use online payment');
     if (order.paymentStatus === 'PAID') throw new ApiError(409, 'This order is already paid');
 
@@ -76,12 +79,14 @@ exports.verifyPayment = async (req, res, next) => {
     requireDatabase();
     const { orderId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
     if (!mongoose.Types.ObjectId.isValid(orderId)) throw new ApiError(400, 'Invalid internal order');
+    const order = await Order.findById(orderId).select('+customerId');
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (!order.customerId || !order.customerId.equals(req.customer._id)) {
+      throw new ApiError(403, 'You cannot verify payment for this order');
+    }
     if (!verifyPaymentSignature({ razorpayOrderId: razorpay_order_id, razorpayPaymentId: razorpay_payment_id, signature: razorpay_signature })) {
       throw new ApiError(400, 'Payment signature verification failed');
     }
-
-    const order = await Order.findById(orderId);
-    if (!order) throw new ApiError(404, 'Order not found');
     if (order.paymentMethod !== 'razorpay') throw new ApiError(400, 'This order does not use online payment');
     const payment = await Payment.findOne({ order: order._id });
     if (!payment || payment.razorpayOrderId !== razorpay_order_id) {
@@ -144,8 +149,11 @@ exports.paymentFailure = async (req, res, next) => {
     requireDatabase();
     const { orderId, reason } = req.body;
     if (!mongoose.Types.ObjectId.isValid(orderId)) throw new ApiError(400, 'Invalid internal order');
-    const order = await Order.findById(orderId);
+    const order = await Order.findById(orderId).select('+customerId');
     if (!order) throw new ApiError(404, 'Order not found');
+    if (!order.customerId || !order.customerId.equals(req.customer._id)) {
+      throw new ApiError(403, 'You cannot update payment status for this order');
+    }
     if (order.paymentStatus === 'PAID') throw new ApiError(409, 'This order is already paid');
     const payment = await Payment.findOne({ order: order._id });
     if (payment) {
@@ -204,6 +212,6 @@ exports.refundPayment = async (req, res, next) => {
 
 const publicPaymentOrder = (order) => {
   const value = order.toObject ? order.toObject() : { ...order };
-  const { trackingToken, idempotencyKey, __v, ...safe } = value;
+  const { trackingToken, idempotencyKey, customerId, __v, ...safe } = value;
   return safe;
 };

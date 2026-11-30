@@ -17,16 +17,21 @@ import AdminLogin from '../pages/admin/AdminLogin.jsx';
 import ProtectedRoute from '../components/common/ProtectedRoute.jsx';
 import TrackOrder from '../pages/customer/TrackOrder.jsx';
 import AdminTables from '../pages/admin/AdminTables.jsx';
+import Login from '../pages/customer/Login.jsx';
+import CustomerProtectedRoute from '../components/common/CustomerProtectedRoute.jsx';
 
 function AppRoutes() {
   return (
     <Routes>
       <Route element={<CustomerLayout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/menu" element={<Menu />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/order-confirmation" element={<OrderSuccess />} />
+        <Route path="/login" element={<Login />} />
+        <Route element={<CustomerProtectedRoute />}>
+          <Route path="/menu" element={<Menu />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order-confirmation" element={<OrderSuccess />} />
+        </Route>
         <Route path="/track-order/:orderNumber" element={<TrackOrder />} />
         <Route path="*" element={<Home />} />
       </Route>

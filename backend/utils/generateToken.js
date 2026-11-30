@@ -7,11 +7,12 @@ const getJwtSecret = () => {
   return process.env.JWT_SECRET;
 };
 
-const generateToken = (admin) =>
+const generateToken = (user, additionalClaims = {}) =>
   jwt.sign(
     {
-      sub: admin._id.toString(),
-      role: admin.role,
+      ...additionalClaims,
+      sub: user._id.toString(),
+      role: user.role,
     },
     getJwtSecret(),
     {

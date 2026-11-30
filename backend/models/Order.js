@@ -17,6 +17,13 @@ const orderSchema = new mongoose.Schema(
     orderNumber: { type: String, required: true, unique: true, trim: true },
     trackingToken: { type: String, required: true, select: false, unique: true },
     idempotencyKey: { type: String, trim: true, maxlength: 100, unique: true, sparse: true, select: false },
+    customerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Customer',
+      index: true,
+      default: null,
+      select: false,
+    },
     customer: {
       name: { type: String, required: true, trim: true, maxlength: 100 },
       mobile: { type: String, required: true, trim: true, maxlength: 20 },

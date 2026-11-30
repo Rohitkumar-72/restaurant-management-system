@@ -79,6 +79,8 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  
+  
 }
 
 .brand-mark {
@@ -97,8 +99,9 @@ img {
 .brand-name {
   color: var(--color-gold);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 19px;
+  font-size: 28px;
   letter-spacing: 0.02em;
+   
 }
 
 .brand-name b {
@@ -115,7 +118,7 @@ img {
 .nav-link {
   position: relative;
   color: rgb(212 175 55 / 72%);
-  font-size: 13px;
+  font-size: 28px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: color 180ms ease;
@@ -688,7 +691,7 @@ img {
   }
 
   .brand-name {
-    font-size: 16px;
+    font-size: 28px;
   }
 
   .brand-mark {
