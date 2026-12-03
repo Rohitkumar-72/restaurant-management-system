@@ -63,7 +63,7 @@ Built with a modern web technology stack, Sapphire Vista aims to bridge the gap 
 - Customer order management.
 - Restaurant order monitoring.
 
-### 🤖 Interactive 3D Food Mascot
+###  Interactive 3D Food Mascot
 
 Sapphire Vista features a cute 3D food-themed mascot powered by Babylon.js.
 
