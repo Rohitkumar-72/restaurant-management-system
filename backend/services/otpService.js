@@ -79,8 +79,8 @@ const normalizeTableIdentifier = (value) =>
 
 const sendCustomerOtp = async (mobileValue, tableIdentifierValue) => {
   const mobile = normalizeIndianMobile(mobileValue);
-  if (!mobile) throw new ApiError(400, 'Enter a valid Indian mobile number.');
-  ensureSmsConfigured();
+  if (!mobile) throw new ApiError(400, 'Enter a valid mobile number.');
+  
   if (mongoose.connection.readyState !== 1) throw new ApiError(503, 'Database is unavailable.');
   await ensureAuthIndexes();
 
@@ -153,7 +153,17 @@ const sendCustomerOtp = async (mobileValue, tableIdentifierValue) => {
     throw error;
   }
 
+  if (process.env.NODE_ENV === 'development') {
+  console.info('\n====================================');
+  console.info('SAPPHIRE VISTA DEVELOPMENT OTP');
+  console.info(`Mobile: ******${mobile.slice(-4)}`);
+  console.info(`OTP: ${otp}`);
+  console.info('This OTP is only for local development.');
+  console.info('====================================\n');
+} else {
+  ensureSmsConfigured();
   await sendOtpSms({ mobile, otp });
+}
   return {
     retryAfterSeconds: RESEND_COOLDOWN_MS / 1000,
     expiresInSeconds: OTP_EXPIRY_MS / 1000,

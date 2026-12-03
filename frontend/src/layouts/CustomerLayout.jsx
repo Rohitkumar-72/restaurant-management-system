@@ -3,12 +3,24 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/common/Navbar.jsx';
 import Footer from '../components/common/Footer.jsx';
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
+function ScrollToLocation() {
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return undefined;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, hash]);
 
   return null;
 }
@@ -16,7 +28,7 @@ function ScrollToTop() {
 function CustomerLayout() {
   return (
     <div className="customer-layout">
-      <ScrollToTop />
+      <ScrollToLocation />
       <Navbar />
       <main>
         <Outlet />

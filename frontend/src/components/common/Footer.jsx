@@ -26,7 +26,7 @@ function Footer() {
           <h3>Visit</h3>
           <address className="footer-contact">
             <span><MapPin size={16} /> 21 Vista Avenue, Sapphire District</span>
-            <span><Phone size={16} /> +1 (555) 014-2088</span>
+            <a href="tel:+15550142088"><Phone size={16} /> +1 (555) 014-2088</a>
           </address>
         </div>
 

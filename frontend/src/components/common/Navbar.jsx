@@ -1,25 +1,100 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { LogOut, Menu, ShoppingBag, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import { BookOpen, Home, Info, LogOut, MapPin, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCustomerAuth } from '../../context/CustomerAuthContext.jsx';
 
 const links = [
-  { label: 'Home', to: '/' },
-  { label: 'Menu', to: '/menu' },
-  { label: 'About', to: '/#about' },
-  { label: 'Contact', to: '/#contact' },
+  { label: 'Home', to: '/', icon: Home },
+  { label: 'Menu', to: '/menu', icon: BookOpen },
+  { label: 'About', to: '/#about', icon: Info },
+  { label: 'Contact', to: '/#contact', icon: MapPin },
 ];
+
+const ICON_FACE_HEIGHT = 38;
+const ICON_ROLL_MIDPOINT = -ICON_FACE_HEIGHT;
+const ICON_ACTIVE_OFFSET = ICON_ROLL_MIDPOINT * 2;
+
+const isLinkActive = (link, pathname, hash) => {
+  if (link.to === '/') {
+    return pathname === '/' && hash !== '#about' && hash !== '#contact';
+  }
+  if (link.to === '/menu') return pathname === '/menu' || pathname.startsWith('/menu/');
+  if (link.to === '/#about') return pathname === '/' && hash === '#about';
+  if (link.to === '/#contact') return pathname === '/' && hash === '#contact';
+  return false;
+};
+
+function NavigationLink({ link, active, className, onNavigate, reduceMotion }) {
+  const [roll, setRoll] = useState({ key: 0, from: 0, frames: null });
+  const Icon = link.icon;
+
+  const startRoll = () => {
+    setRoll((current) => ({
+      key: current.key + 1,
+      from: active ? ICON_ACTIVE_OFFSET : 0,
+      frames: active
+        ? [ICON_ACTIVE_OFFSET, ICON_ROLL_MIDPOINT, ICON_ACTIVE_OFFSET]
+        : [0, ICON_ROLL_MIDPOINT, ICON_ACTIVE_OFFSET],
+    }));
+    onNavigate?.();
+  };
+
+  return (
+    <Link
+      to={link.to}
+      className={`${className}${active ? ' active' : ''}`}
+      aria-current={active ? 'page' : undefined}
+      aria-label={link.ariaLabel}
+      onClick={startRoll}
+    >
+      <span className="nav-icon-slot" aria-hidden="true">
+        <motion.span
+          key={roll.key}
+          className="nav-icon-reel"
+          initial={{ y: roll.key ? roll.from : active ? ICON_ACTIVE_OFFSET : 0 }}
+          animate={{
+            y: roll.frames && !reduceMotion
+              ? roll.frames
+              : active
+                ? ICON_ACTIVE_OFFSET
+                : 0,
+          }}
+          transition={{
+            duration: reduceMotion || !roll.frames ? 0 : 0.72,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          onAnimationComplete={() => {
+            if (roll.frames) {
+              setRoll((current) => ({ ...current, frames: null }));
+            }
+          }}
+        >
+          <Icon size={17} />
+          <Icon size={17} />
+          <Icon className="nav-icon-face-active" size={17} />
+        </motion.span>
+      </span>
+      {!link.iconOnly && <span>{link.label}</span>}
+    </Link>
+  );
+}
 
 function Navbar() {
   const [open, setOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
+  const reduceMotion = useReducedMotion();
   const { itemCount } = useCart();
   const { customer, loading: customerLoading, logout } = useCustomerAuth();
 
   const closeMenu = () => setOpen(false);
+  const currentLinks = links.map((link) => ({
+    ...link,
+    active: isLinkActive(link, pathname, hash),
+  }));
   const logoutCustomer = async () => {
     setLogoutError('');
     try {
@@ -38,8 +113,8 @@ function Navbar() {
   return (
     <motion.header
       className="navbar"
-      initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="navbar-inner">
@@ -49,19 +124,19 @@ function Navbar() {
         </Link>
 
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {links.map((link) => (
-            <NavLink
+          {currentLinks.map((link) => (
+            <NavigationLink
               key={link.label}
-              to={link.to}
-              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-            >
-              {link.label}
-            </NavLink>
+              link={link}
+              active={link.active}
+              className="nav-link"
+              reduceMotion={reduceMotion}
+            />
           ))}
           {!customerLoading && (
             customer
               ? <button className="nav-link customer-nav-logout" type="button" onClick={logoutCustomer}><LogOut size={15} /> Sign out</button>
-              : <NavLink to="/login" className="nav-link">Sign in</NavLink>
+              : <Link to="/login" className="nav-link">Sign in</Link>
           )}
         </nav>
 
@@ -76,10 +151,21 @@ function Navbar() {
               <LogOut size={18} />
             </button>
           )}
-          <Link className="icon-button cart-button" to="/cart" aria-label={`Open cart with ${itemCount} items`}>
-            <ShoppingBag size={19} strokeWidth={1.7} />
+          <span className="cart-slot-wrap">
+            <NavigationLink
+              link={{
+                label: 'Cart',
+                to: '/cart',
+                icon: ShoppingBag,
+                iconOnly: true,
+                ariaLabel: `Open cart with ${itemCount} items`,
+              }}
+              active={pathname === '/cart' || pathname.startsWith('/checkout')}
+              className="icon-button cart-button"
+              reduceMotion={reduceMotion}
+            />
             {itemCount > 0 && <span className="cart-count">{itemCount}</span>}
-          </Link>
+          </span>
           <button
             className="icon-button menu-button"
             type="button"
@@ -101,10 +187,15 @@ function Navbar() {
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          {links.map((link) => (
-            <NavLink key={link.label} to={link.to} onClick={closeMenu} className="mobile-nav-link">
-              {link.label}
-            </NavLink>
+          {currentLinks.map((link) => (
+            <NavigationLink
+              key={link.label}
+              link={link}
+              active={link.active}
+              className="mobile-nav-link"
+              onNavigate={closeMenu}
+              reduceMotion={reduceMotion}
+            />
           ))}
           {customer
             ? <button type="button" className="mobile-nav-link customer-nav-logout" onClick={logoutCustomer}>Sign out</button>
