@@ -130,7 +130,7 @@ Features include:
 
 ---
 
-## 🏗️ Project Architecture
+##  Project Architecture
 
 ```text
 sapphire-vista/
@@ -169,7 +169,7 @@ sapphire-vista/
 
 ---
 
-## 🔄 Customer Ordering Workflow
+##  Customer Ordering Workflow
 
 ```text
        SCAN TABLE QR CODE
@@ -210,7 +210,7 @@ sapphire-vista/
 
 ---
 
-## 🎨 Brand Identity
+##  Brand Identity
 
 Sapphire Vista uses a premium visual identity inspired by luxury dining and futuristic digital experiences.
 
@@ -223,7 +223,7 @@ Sapphire Vista uses a premium visual identity inspired by luxury dining and futu
 
 ---
 
-## ⚙️ Installation & Setup
+##  Installation & Setup
 
 ### Prerequisites
 
@@ -330,7 +330,7 @@ http://localhost:5173
 
 ---
 
-## 💳 Razorpay Integration
+##  Razorpay Integration
 
 Sapphire Vista integrates Razorpay to support online payments.
 
@@ -347,7 +347,7 @@ The application supports Razorpay Test Mode for development and testing.
 
 ---
 
-## 🔐 Authentication & Security
+##  Authentication & Security
 
 Security-related implementations include:
 
@@ -364,7 +364,7 @@ Security-related implementations include:
 
 ---
 
-## 🧪 Development & Testing
+## Development & Testing
 
 Recommended testing areas:
 
@@ -382,7 +382,7 @@ Recommended testing areas:
 
 ---
 
-## 📸 Screenshots
+##  Screenshots
 
 Add your actual project screenshots here.
 
@@ -401,7 +401,7 @@ Suggested screenshots:
 
 ---
 
-## 🚀 Future Enhancements
+##  Future Enhancements
 
 Potential improvements for future development:
 
@@ -417,7 +417,7 @@ Potential improvements for future development:
 
 ---
 
-## 👨‍💻 Developer
+##  Developer
 
 **Rohitkumar-72**
 
@@ -427,7 +427,7 @@ https://github.com/Rohitkumar-72/restaurant-management-system
 
 ---
 
-## 📄 License
+##  License
 
 This project is currently maintained as a development project.
 
@@ -436,5 +436,5 @@ Add an appropriate open-source license before permitting third-party reuse or re
 ---
 
 <p align="center">
-  <strong>✨ Sapphire Vista – Where Technology Meets the Art of Dining ✨</strong>
+  <strong> Sapphire Vista – Where Technology Meets the Art of Dining </strong>
 </p>
