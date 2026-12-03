@@ -1,4 +1,4 @@
-# ✨ Sapphire Vista – Premium Restaurant Management & QR Ordering System
+#  Sapphire Vista – Premium Restaurant Management & QR Ordering System
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-2024-blue?logo=react" />
