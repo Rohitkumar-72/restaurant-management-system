@@ -76,7 +76,7 @@ Features include:
 - Order-status-based reactions.
 - Interactive mascot experience.
 
-### 🎨 Premium UI/UX
+###  Premium UI/UX
 
 - Luxury dark interface.
 - Obsidian black and royal gold branding.
