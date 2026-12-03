@@ -15,7 +15,7 @@
 
 ---
 
-## 📌 Overview
+##  Overview
 
 **Sapphire Vista** is a modern full-stack restaurant management and QR-based food ordering platform designed to provide a seamless dining experience for customers and efficient restaurant operations for administrators.
 
