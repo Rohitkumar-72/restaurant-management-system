@@ -1,4 +1,4 @@
-#  Sapphire Vista – Premium Restaurant Management & QR Ordering System
+#  Sapphire Vista  Premium Restaurant Management & QR Ordering System
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-2024-blue?logo=react" />
@@ -19,7 +19,7 @@
 
 **Sapphire Vista** is a modern full-stack restaurant management and QR-based food ordering platform designed to provide a seamless dining experience for customers and efficient restaurant operations for administrators.
 
-The platform combines a premium restaurant website, mobile-friendly QR ordering, customer authentication, online payments, order management and an interactive 3D food mascot.
+The platform combines a premium restaurant website, mobile friendly QR ordering, customer authentication, online payments, order management and an interactive 3D food mascot.
 
 Built with a modern web technology stack, Sapphire Vista aims to bridge the gap between traditional restaurant operations and digital dining experiences.
 
