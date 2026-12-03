@@ -45,7 +45,7 @@ Built with a modern web technology stack, Sapphire Vista aims to bridge the gap 
 - Mobile-friendly ordering experience.
 - Table-associated customer orders.
 
-### 💳 Online Payment Integration
+###  Online Payment Integration
 
 - Razorpay payment gateway integration.
 - Secure backend payment order creation.
