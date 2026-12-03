@@ -25,7 +25,7 @@ Built with a modern web technology stack, Sapphire Vista aims to bridge the gap 
 
 ##  Key Features
 
-### 🛍️ Customer Experience
+###  Customer Experience
 
 - Premium and responsive restaurant website.
 - Interactive homepage with modern UI/UX.
