@@ -23,7 +23,7 @@ The platform combines a premium restaurant website, mobile-friendly QR ordering,
 
 Built with a modern web technology stack, Sapphire Vista aims to bridge the gap between traditional restaurant operations and digital dining experiences.
 
-## 🌟 Key Features
+##  Key Features
 
 ### 🛍️ Customer Experience
 
