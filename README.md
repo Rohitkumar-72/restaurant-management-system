@@ -53,7 +53,7 @@ Built with a modern web technology stack, Sapphire Vista aims to bridge the gap 
 - INR-based pricing.
 - Test Mode support for payment testing.
 
-### 👨‍💼 Admin Management
+###  Admin Management
 
 - Separate administrator authentication.
 - Admin dashboard.
