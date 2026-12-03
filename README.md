@@ -37,7 +37,7 @@ Built with a modern web technology stack, Sapphire Vista aims to bridge the gap 
 - Seamless food ordering experience.
 - Order tracking and order status updates.
 
-### 📱 QR-Based Table Ordering
+###  QR-Based Table Ordering
 
 - QR-based restaurant menu access.
 - Table identification through unique QR identifiers.
