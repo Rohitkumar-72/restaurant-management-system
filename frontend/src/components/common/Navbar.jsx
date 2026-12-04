@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, Home, Info, LogOut, MapPin, Menu, ShoppingBag, X } from 'lucide-react';
+import { BookOpen, Home, Info, LogOut, MapPin, Menu, ShoppingBag, X, UserRound } from 'lucide-react';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCustomerAuth } from '../../context/CustomerAuthContext.jsx';
 
@@ -136,7 +136,7 @@ function Navbar() {
           {!customerLoading && (
             customer
               ? <button className="nav-link customer-nav-logout" type="button" onClick={logoutCustomer}><LogOut size={15} /> Sign out</button>
-              : <Link to="/login" className="nav-link">Sign in</Link>
+              : <Link to="/login" className="nav-link"><UserRound size={20} /> Sign in</Link>
           )}
         </nav>
 
@@ -199,7 +199,7 @@ function Navbar() {
           ))}
           {customer
             ? <button type="button" className="mobile-nav-link customer-nav-logout" onClick={logoutCustomer}>Sign out</button>
-            : <Link to="/login" onClick={closeMenu} className="mobile-nav-link">Sign in</Link>}
+            : <Link to="/login" onClick={closeMenu} className="mobile-nav-link"><UserRound size={20} /> Sign in</Link>}
         </motion.nav>
       )}
       {logoutError && <p className="customer-nav-error" role="alert">{logoutError}</p>}
