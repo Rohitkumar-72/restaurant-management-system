@@ -133,14 +133,19 @@ function Navbar() {
               reduceMotion={reduceMotion}
             />
           ))}
-          {!customerLoading && (
-            customer
-              ? <button className="nav-link customer-nav-logout" type="button" onClick={logoutCustomer}><LogOut size={15} /> Sign out</button>
-              : <Link to="/login" className="nav-link"><UserRound size={20} /> Sign in</Link>
-          )}
         </nav>
 
         <div className="navbar-actions">
+          {!customerLoading && (
+            customer
+              ? <button className="nav-link customer-nav-logout desktop-auth-action" type="button" onClick={logoutCustomer}><LogOut size={16} /> Sign out</button>
+              : <NavigationLink
+                  link={{ label: 'Sign in', to: '/login', icon: UserRound }}
+                  active={false}
+                  className="nav-link desktop-auth-action"
+                  reduceMotion={reduceMotion}
+                />
+          )}
           {customer && (
             <button
               className="icon-button customer-mobile-logout"
@@ -199,7 +204,13 @@ function Navbar() {
           ))}
           {customer
             ? <button type="button" className="mobile-nav-link customer-nav-logout" onClick={logoutCustomer}>Sign out</button>
-            : <Link to="/login" onClick={closeMenu} className="mobile-nav-link"><UserRound size={20} /> Sign in</Link>}
+            : <NavigationLink
+                link={{ label: 'Sign in', to: '/login', icon: UserRound }}
+                active={false}
+                className="mobile-nav-link"
+                onNavigate={closeMenu}
+                reduceMotion={reduceMotion}
+              />}
         </motion.nav>
       )}
       {logoutError && <p className="customer-nav-error" role="alert">{logoutError}</p>}

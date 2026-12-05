@@ -16,7 +16,7 @@
 
 * {
   box-sizing: border-box;
-  font-size: 25px;
+  font-size: 20px;
 }
 
 html,
@@ -69,20 +69,22 @@ img {
 }
 
 .navbar-inner {
-  width: min(1180px, calc(100% - 48px));
+  position: relative;
+  width: 100%;
+  max-width: none;
   height: 82px;
-  margin: 0 auto;
+  margin: 0;
+  padding: 0 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  
-  
 }
 
 .brand-mark {
@@ -109,18 +111,25 @@ img {
 .brand-name b {
   color: var(--color-sapphire);
   font-weight: 400;
+  font-size: 38px;
 }
 
 .desktop-nav {
+  position: static;
+  transform: none;
+
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 34px;
+
+  white-space: nowrap;
 }
 
 .nav-link {
   position: relative;
   color: rgb(212 175 55 / 72%);
-  font-size: 28px;
+  font-size: 25px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: color 180ms ease;
@@ -2551,7 +2560,7 @@ img {
   align-items: center;
   gap: 8px;
   color: var(--color-silver-blue);
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: 0.13em;
   white-space: nowrap;
@@ -2840,5 +2849,116 @@ img {
 
   .footer {
     padding-inline: max(24px, calc((100% - var(--content-max-width)) / 2));
+  }
+}
+
+.navbar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  height: 82px;
+  padding: 0 32px;
+}
+
+.brand {
+  justify-self: start;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.desktop-nav {
+  justify-self: center;
+  gap: clamp(14px, 1.5vw, 24px);
+}
+
+.navbar-actions {
+  justify-self: end;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.navbar-actions .customer-nav-logout {
+  display: inline-flex;
+}
+
+.nav-link:not(.active):hover::after {
+  transform: scaleX(0);
+}
+
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.navbar-actions .cart-button {
+  display: grid;
+}
+
+@media (max-width: 1319px) {
+  .navbar-inner {
+    display: flex;
+    justify-content: space-between;
+    height: 70px;
+    padding: 0 24px;
+  }
+
+  .brand-name,
+  .brand-name b {
+    font-size: 28px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .desktop-nav,
+  .desktop-auth-action {
+    display: none;
+  }
+
+  .navbar-actions {
+    gap: 12px;
+  }
+
+  .menu-button {
+    display: grid;
+  }
+
+  .mobile-nav {
+    display: grid;
+    gap: 4px;
+    border-top: 1px solid rgb(59 130 246 / 18%);
+    padding: 10px 24px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-inner {
+    padding: 0 16px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-name,
+  .brand-name b {
+    font-size: clamp(16px, 5.2vw, 20px);
+  }
+
+  .navbar-actions {
+    gap: 6px;
+  }
+
+  .navbar-actions .icon-button {
+    width: 40px;
+    height: 40px;
   }
 }
